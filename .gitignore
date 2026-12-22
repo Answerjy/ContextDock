@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.env*
+*.local.*
+.state/
+private/
+config.toml
+!templates/config.toml
