@@ -1,72 +1,77 @@
-# ContextDock
+<p align="center">
+  <img src="docs/assets/cover.png" width="100%" alt="ContextDock — 让 Codex 按你的习惯工作">
+</p>
 
-**让 Codex 换个会话也能接着做。** 用本地 Markdown 记录项目决定、验证结果和可复用经验，按当前目录和关键词找回需要的内容。
+<p align="center">
+  <strong>中文</strong> · <a href="README_EN.md">English</a> · <a href="#demo">免安装体验</a> · <a href="docs/guide.md">使用手册</a> · <a href="CONTRIBUTING.md">参与贡献</a> · <a href="LICENSE">MIT</a>
+</p>
 
-[English](README_EN.md) · [完整使用手册](docs/guide.md) · [免安装体验](#demo) · [贡献指南](CONTRIBUTING.md) · [MIT 许可证](LICENSE)
+# ContextDock · 给 Codex 一份你能编辑的个人说明书
 
-> **“上周那份月报，接着做。先告诉我哪版确认过，还有什么没查。”**
->
-> 在示例项目里，最后确认的是 v2。v3 只是排版草稿。下次要先核对退款归属月份，再更新摘要与明细。打开 [这张交接卡](examples/demo-workspace/projects/monthly-report.md) 就能看到依据。
+> “陪我练习时，一次只问一题。答错先给提示。要是我只查一个定义，直接告诉我就行。”
 
-ContextDock 把这类线索保存在你自己的目录里。原项目不用搬家，已有进度文档继续作为依据。打开新会话时，Codex 可以先找相应卡片，再核对原件，避免把最新修改的草稿误当成定稿。
+这句话里，最值得保留的是最后一句。你希望 Codex 记住自己的习惯，也希望它知道**什么时候别用这条习惯**。
 
-## 谁可以用
+ContextDock 是一个 Codex Skill，配套一套本地 Markdown 记录和 Python 查询工具。你可以让 Codex 整理个人偏好、项目决定和反复用到的做法。**新偏好先列为候选，由你决定是否启用。** 下次换会话、换项目，仍能按任务找回这份约定。
 
-| 工作 | 新会话里可以这样问 | 试读虚构示例 |
+## 看一条偏好如何生效
+
+![PowerShell 实际输出回放：查找候选学习偏好，确认后重建索引，在另一个目录查到生效的卡片](docs/assets/personalize.gif)
+
+这是用虚构资料实跑的 **CLI 回放**。`dock` 是演示用的 PowerShell 函数。动画展示规则从候选变成可检索记录的过程，具体如何回复由 Codex 结合当前任务判断。[复现全部命令](docs/personalization.md)
+
+### 同一句「继续」，每个人接着做的事都不同
+
+| 你希望 Codex 怎么配合 | 适合记在哪里 | 下次可以怎么说 |
 |---|---|---|
-| 日常办公 | “沿用上次确认的月报口径，列出还要核对的数字。” | [月报交接](examples/demo-workspace/projects/monthly-report.md) |
-| 论文与研究 | “继续写综述，哪些结论还缺原始出处？” | [文献核查](examples/demo-workspace/projects/research.md) |
-| 内容创作 | “按上次确认的编辑要求检查草稿，先不要发布。” | [编辑约定](examples/demo-workspace/experience/editorial.md) |
-| 学习 | “从上次做错的题型开始，先让我自己做一道。” | [练习记录](examples/demo-workspace/projects/study.md) |
-| 软件开发 | “接着做导入功能，先确认通过了哪些测试。” | [开发交接](examples/demo-workspace/projects/import.md) |
+| 学习时先让我答，答错给提示 | [个人偏好](examples/demo-workspace/profile/learning.md) | “继续练习，先别给答案。” |
+| 月报沿用已确认的 v2，v3 只看排版 | [项目交接](examples/demo-workspace/projects/monthly-report.md) | “继续月报，先核对退款月份。” |
+| 通讯稿先写读者要做什么，内部纪要例外 | [编辑经验](examples/demo-workspace/experience/editorial.md) | “按我的通讯稿习惯审一遍。” |
+| 导入功能要验证重复书目与空作者 | [开发记录](examples/demo-workspace/projects/import.md) | “接着做导入，先补缺失的测试。” |
+
+**反复做同一类工作？** 让 Codex 对照已有技能，找出哪些步骤值得做成你自己的 Skill。工作台会把建议和已确认的偏好分开。创建、安装新技能需要另行确认。
 
 <a id="demo"></a>
-## 先试一次，不改全局配置
+## 先试两条命令
 
-需要 **Python 3.11+**。命令行只依赖标准库。没有 Git 也可以下载 [源代码 ZIP](https://github.com/Answerjy/ContextDock/archive/refs/heads/main.zip)，解压后在框架根目录打开终端，跳过前两行。
+需要 Python 3.11+，查询工具只用标准库。下面的操作只读示例库，不修改全局设置。也可[下载 ZIP](https://github.com/Answerjy/ContextDock/archive/refs/heads/main.zip) 解压，在框架根目录跳过前两行。
 
 ```powershell
 git clone https://github.com/Answerjy/ContextDock.git
 cd ContextDock
-python skills/contextdock/scripts/contextdock.py lookup "月报" --home examples/demo-workspace
-python skills/contextdock/scripts/contextdock.py show projects/monthly-report.md --home examples/demo-workspace
+python skills/contextdock/scripts/contextdock.py candidates "学习" --home examples/demo-workspace
+python skills/contextdock/scripts/contextdock.py show profile/learning.md --home examples/demo-workspace
 ```
 
-第一条查询返回 `projects/monthly-report.md 月报交接`，第二条显示正文。试着把“月报”换成“文献”“编辑”“练习”或“导入”。示例库只含虚构内容，请将真实记录放在仓库外。
+你会看到这条候选偏好的正文。把第一条查询的 `candidates` 换成 `lookup`，结果应为空，因为它还没有生效。想看生效的项目卡，可试 `lookup "月报"`。
 
-## 接入 Codex
+## 用到自己的项目里
 
-以下示例使用 Windows PowerShell。先查看 [将追加的规则](templates/agents.md)，确认使用的是独立的、自己控制的私人目录。
+以下为 Windows PowerShell 示例。先查看[将要追加的全局规则](templates/agents.md)，确保私人目录在框架仓库之外，并由你控制。
 
 ```powershell
 $privateDir = Join-Path $HOME 'ContextDock-Private'
 python scripts/install.py "$privateDir"
 ```
 
-安装器将用户技能复制到 `~/.agents/skills/contextdock`，在 Codex 全局 `AGENTS.md` 追加带标记的规则，并在私人目录下保存原规则备份和卸载清单。它不会迁移你的项目或自动导入历史记录。
+安装器把技能复制到 `~/.agents/skills/contextdock`，在 Codex 全局 `AGENTS.md` 追加带标记的规则，在私人库 `.state` 保存备份和卸载清单。你的项目留在原地。安装器不会导入历史聊天。
 
-在**实际项目文件夹**中新开 Codex 会话，试试下面两条请求。
+在实际项目目录新开 Codex 会话，按顺序试三句话：
 
-1. **登记项目**　“使用 $contextdock 登记当前项目。先检查已有进度文档，保留已确认版本、待核实项和下一步。不要修改项目源文件。”
-2. **换个会话验证**　“使用 $contextdock 只读接续当前项目。先说说上次确认了什么、依据在哪、下一步做什么。”
+1. **定习惯**　“使用 $contextdock 把我的练习方式列为候选。一次一题，等我回答再点评。只查概念时直接回答。”
+2. **确认范围**　“我确认启用这条偏好，仅用于练习。更新索引，核对是否能查到。”
+3. **换个会话验证**　“使用 $contextdock 查我的学习偏好，然后陪我练习 SQL。”再问“什么是索引？只查定义。”对比两次回复。
 
-平时可以自然提问。如果没有自动触发，明确写出 `$contextdock`。需要移除时在框架根目录用同一私人路径运行 `python scripts/install.py "$privateDir" --uninstall`。私人卡片会保留。
+日常可以自然提问。如果没触发，明确写 `$contextdock`。需要卸载时在框架根目录使用原私人路径运行 `python scripts/install.py "$privateDir" --uninstall`。私人记录保留。
 
-## 数据如何流动
+## 它如何知道该读什么？
 
-| 环节 | 实际行为 |
-|---|---|
-| 查找 | 本地脚本匹配项目根目录或完整标签，默认最多返回 5 个标题和相对路径 |
-| 读取 | 按需查看单卡正文，默认最多 1,200 个字符。复杂任务回查项目原件 |
-| 更新 | 技能引导 Codex 核实、查重并更新记录。候选偏好和技能建议单独存放，确认后才启用 |
-| 回顾 | `pending` 对比你提供的会话清单和本地检查点，只返回有变化的编号 |
+- **找记录。** 按当前项目路径或完整标签匹配，默认最多返回 5 条路径与标题。标签匹配不做全文语义搜索。
+- **读原文。** 每次 `show` 默认最多显示 1,200 个字符。项目有进度文档时优先核对原件。字符上限不等于 Token 预算。
+- **做维护。** Codex 在会话中按需整理，确认后可更新偏好。`pending` 只比较提供的会话清单和处理进度。没有后台监听、定时抓取或额外模型 API，不能保证每轮写回。
 
-**边界与隐私**　当前面向 Codex，主要在 Windows 上验证。没有后台进程、定时抓取、向量数据库或额外的模型 API。调用和写回取决于会话权限及模型判断。字符限制不等于 Token 预算，实际用量取决于任务。
+**隐私边界**　查询脚本在本机运行，交给 Codex 的片段会进入模型上下文。不要提交真实私人库、安装副本、`.state` 或凭据。当前主要在 Windows 验证。
 
-查询脚本在本机运行。被 Codex 读取的内容会进入模型上下文。请勿保存密钥、完整聊天或无关的第三方资料，也不要上传私人库、安装副本和 `.state`。参阅 [隐私与备份](docs/guide.md#privacy)。
-
-## 更多资料
-
-[记录格式](docs/guide.md#cards) · [命令速查](docs/guide.md#cli) · [历史整理](docs/guide.md#history) · [迁移与卸载](docs/guide.md#remove) · [故障排查](docs/guide.md#help) · [版本记录](CHANGELOG.md)
+[记录格式](docs/guide.md#cards) · [命令速查](docs/guide.md#cli) · [历史整理](docs/guide.md#history) · [隐私与备份](docs/guide.md#privacy) · [迁移与卸载](docs/guide.md#remove) · [故障排查](docs/guide.md#help) · [版本记录](CHANGELOG.md)
 
 项目接续与按需选读的设计受到 [AI Workbench](https://github.com/AIPanda0222/ai-workbench) 启发。
